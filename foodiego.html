@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FoodieGo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--p:#FF6B35;--s:#FFF3E8;--bg:#FFFFFF;--tx:#222222;--card:#FFFFFF;--mut:#7a7a7a;--bd:#eee;--ac:#2ECC71;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--s:#2b1d14;--bg:#141414;--tx:#f2f2f2;--card:#1e1e1e;--mut:#a0a0a0;--bd:#2d2d2d}}
+:root[data-theme="dark"]{color-scheme:dark;--s:#2b1d14;--bg:#141414;--tx:#f2f2f2;--card:#1e1e1e;--mut:#a0a0a0;--bd:#2d2d2d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:'Poppins',system-ui,sans-serif;background:var(--bg);color:var(--tx);margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px}
+.btn{background:var(--p);color:#fff;border-radius:16px;font-weight:600;padding:12px 18px}
+.btn:active{transform:scale(.97)}
+.chip{border-radius:999px;padding:6px 14px;border:1px solid var(--bd);background:var(--card);white-space:nowrap;font-size:13px}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.mut{color:var(--mut)}
+.sec{background:var(--s)}
+input{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:10px 14px;width:100%;outline:none}
+input:focus{border-color:var(--p)}
+.scroll::-webkit-scrollbar{display:none}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.up{animation:up .25s ease}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useMemo}=React;
+const h=htm.bind(React.createElement);
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function useLS(k,d){const [v,s]=useState(()=>ld(k,d));useEffect(()=>sv(k,v),[v]);return [v,s]}
+
+const G=['#FF6B35,#ffb085','#e0a030,#ffe08a','#c0392b,#f19a8c','#27ae60,#9be3b4','#8e5a3c,#d9b08c','#d35c9b,#f5b5d6'];
+const CATS=[['All','🍽️'],['Biryani','🍛'],['Pizza','🍕'],['Burgers','🍔'],['Dosa','🥞'],['Desserts','🍰'],['Drinks','🥤']];
+const REST=[
+{id:1,name:'Spice Route',cuisine:'North Indian · Biryani',rating:4.6,time:30,cost:2,emoji:'🍛',g:0,off:'20% OFF'},
+{id:2,name:'Napoli Slice',cuisine:'Italian · Pizza',rating:4.4,time:35,cost:3,emoji:'🍕',g:2,off:'Free delivery'},
+{id:3,name:'Burger Barn',cuisine:'American · Burgers',rating:4.3,time:25,cost:2,emoji:'🍔',g:1,off:'Buy 1 Get 1'},
+{id:4,name:'Dosa Corner',cuisine:'South Indian',rating:4.7,time:20,cost:1,emoji:'🥞',g:3,off:'₹50 OFF'},
+{id:5,name:'Sweet Tooth',cuisine:'Desserts · Beverages',rating:4.5,time:22,cost:1,emoji:'🍰',g:5,off:'15% OFF'}];
+const D=[
+[1,1,'Chicken Dum Biryani','Slow-cooked basmati rice with tender chicken, saffron and whole spices.',249,0,'Biryani','🍛',1],
+[2,1,'Paneer Butter Masala','Creamy tomato gravy with soft paneer cubes.',219,1,'Biryani','🍲',0],
+[3,1,'Veg Biryani','Fragrant rice layered with seasonal vegetables and herbs.',189,1,'Biryani','🍚',0],
+[4,2,'Margherita Pizza','Fresh mozzarella, basil and San Marzano tomato sauce.',299,1,'Pizza','🍕',1],
+[5,2,'Pepperoni Feast','Loaded with spicy pepperoni and extra cheese.',399,0,'Pizza','🍕',0],
+[6,3,'Classic Cheeseburger','Juicy patty, cheddar, lettuce and house sauce.',179,0,'Burgers','🍔',1],
+[7,3,'Crispy Veggie Burger','Golden aloo-corn patty with tangy mayo.',139,1,'Burgers','🍔',0],
+[8,3,'Peri Peri Fries','Crunchy fries tossed in peri peri seasoning.',99,1,'Burgers','🍟',0],
+[9,4,'Masala Dosa','Crisp rice crepe with spiced potato, sambar and chutneys.',99,1,'Dosa','🥞',1],
+[10,4,'Ghee Podi Dosa','Dosa roasted in ghee with spicy gun-powder.',119,1,'Dosa','🥞',0],
+[11,5,'Chocolate Lava Cake','Warm molten-centre cake with vanilla scoop.',149,1,'Desserts','🍰',1],
+[12,5,'Mango Lassi','Thick chilled yoghurt drink with Alphonso mango.',89,1,'Drinks','🥭',0],
+[13,5,'Cold Coffee','Creamy blended coffee with ice cream.',129,1,'Drinks','🥤',0],
+].map(a=>({id:a[0],r:a[1],name:a[2],desc:a[3],price:a[4],veg:!!a[5],cat:a[6],emoji:a[7],best:!!a[8]}));
+const EXTRAS=[['Extra cheese',30],['Raita / Dip',25],['Extra spicy',0]];
+const COUPONS={FOODIE20:'20% off up to ₹100 (min ₹200)',FREEDEL:'Free delivery'};
+const gr=i=>`linear-gradient(135deg,${G[i%G.length].split(',')[0]},${G[i%G.length].split(',')[1]})`;
+const rs=n=>'₹'+Math.round(n);
+const RB=id=>REST.find(r=>r.id===id);
+
+const Img=({e,g,cls=''})=>h`<div class=${'flex items-center justify-center '+cls} style=${{background:gr(g)}}><span style=${{fontSize:'2.2em'}}>${e}</span></div>`;
+const Veg=({v})=>h`<span class="inline-block w-4 h-4 border-2 rounded-sm p-[2px]" style=${{borderColor:v?'#2ECC71':'#c0392b'}}><span class="block w-full h-full rounded-full" style=${{background:v?'#2ECC71':'#c0392b'}}></span></span>`;
+const Heart=({on,f})=>h`<button aria-label="favourite" onClick=${e=>{e.stopPropagation();f()}} class="w-8 h-8 rounded-full bg-white/90 text-lg flex items-center justify-center shadow">${on?'❤️':'🤍'}</button>`;
+const Back=({go,t})=>h`<div class="flex items-center gap-3 px-4 py-3 sticky top-0 z-10" style=${{background:'var(--bg)'}}><button onClick=${go} class="w-9 h-9 rounded-full card">←</button><b class="text-lg">${t}</b></div>`;
+
+function DishCard({d,fav,tf,open,add}){
+ return h`<div onClick=${()=>open(d)} class="card p-3 flex gap-3 cursor-pointer">
+  <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><${Veg} v=${d.veg}/><b class="truncate">${d.name}</b></div>
+   <p class="text-xs mut mt-1 line-clamp-2">${d.desc}</p>
+   <div class="flex items-center justify-between mt-2"><b style=${{color:'var(--p)'}}>${rs(d.price)}</b>
+   <button onClick=${e=>{e.stopPropagation();add(d)}} class="btn !py-1 !px-4 text-sm">ADD +</button></div></div>
+  <div class="relative"><${Img} e=${d.emoji} g=${d.id} cls="w-24 h-24 rounded-2xl"/><div class="absolute -top-1 -right-1"><${Heart} on=${fav.includes(d.id)} f=${()=>tf(d.id)}/></div></div></div>`;
+}
+function RestCard({r,open}){
+ return h`<div onClick=${()=>open(r.id)} class="card overflow-hidden cursor-pointer">
+  <div class="relative"><${Img} e=${r.emoji} g=${r.g} cls="h-32 w-full"/><span class="absolute bottom-2 left-2 text-xs font-semibold bg-white text-[#222] px-2 py-1 rounded-lg">${r.off}</span></div>
+  <div class="p-3"><div class="flex justify-between"><b>${r.name}</b><span class="text-xs text-white px-2 py-1 rounded-lg" style=${{background:'var(--ac)'}}>★ ${r.rating}</span></div>
+  <p class="text-xs mut mt-1">${r.cuisine}</p><p class="text-xs mut mt-1">🕒 ${r.time-5}-${r.time} min · ${'₹'.repeat(r.cost)}</p></div></div>`;
+}
+
+function Home({nav,fav,tf,open,add,loc,setLoc}){
+ const [q,setQ]=useState('');
+ const res=q?D.filter(d=>d.name.toLowerCase().includes(q.toLowerCase())).concat([]):[];
+ const rr=q?REST.filter(r=>r.name.toLowerCase().includes(q.toLowerCase())):[];
+ return h`<div class="px-4 pb-4 up">
+  <div class="flex items-center justify-between py-3"><div><div class="text-2xl font-bold" style=${{color:'var(--p)'}}>Foodie<span style=${{color:'var(--tx)'}}>Go</span></div>
+   <button onClick=${()=>{const l=prompt?null:null;setLoc(loc==='Chennai, Tamil Nadu'?'Anna Nagar, Chennai':loc==='Anna Nagar, Chennai'?'T. Nagar, Chennai':'Chennai, Tamil Nadu')}} class="text-xs mut">📍 ${loc} ▾</button></div>
+   <button onClick=${()=>nav('profile')} class="w-10 h-10 rounded-full sec text-lg">👤</button></div>
+  <input placeholder="Search food and restaurants" value=${q} onInput=${e=>setQ(e.target.value)}/>
+  ${q?h`<div class="mt-4 space-y-3"><b>Results</b>${rr.map(r=>h`<${RestCard} key=${r.id} r=${r} open=${open.r}/>`)}${res.map(d=>h`<${DishCard} key=${d.id} d=${d} fav=${fav} tf=${tf} open=${open.d} add=${add}/>`)}${!rr.length&&!res.length&&h`<p class="mut text-sm">Nothing found.</p>`}</div>`:h`<div>
+  <div class="rounded-3xl p-5 mt-4 text-white relative overflow-hidden" style=${{background:'linear-gradient(120deg,#FF6B35,#ff9a5c)'}}>
+   <p class="text-sm opacity-90">Today only</p><h2 class="text-2xl font-bold leading-tight">Get 20% OFF<br/>on your first order</h2>
+   <p class="text-xs mt-2">Use code <b class="bg-white/25 px-2 py-0.5 rounded">FOODIE20</b></p>
+   <button onClick=${()=>nav('explore')} class="mt-3 bg-white text-sm font-semibold px-4 py-2 rounded-xl" style=${{color:'var(--p)'}}>Order now</button>
+   <span class="absolute -right-2 -bottom-4 text-8xl">🍔</span></div>
+  <div class="flex gap-3 overflow-x-auto scroll mt-5">${CATS.slice(1).map(c=>h`<button key=${c[0]} onClick=${()=>nav('explore',c[0])} class="flex flex-col items-center gap-1 min-w-[64px]"><span class="w-14 h-14 rounded-2xl sec flex items-center justify-center text-2xl">${c[1]}</span><span class="text-xs">${c[0]}</span></button>`)}</div>
+  <div class="flex justify-between items-center mt-6 mb-3"><b class="text-lg">Popular restaurants</b><button class="text-sm" style=${{color:'var(--p)'}} onClick=${()=>nav('explore')}>See all</button></div>
+  <div class="grid gap-4 md:grid-cols-2">${REST.slice(0,4).map(r=>h`<${RestCard} key=${r.id} r=${r} open=${open.r}/>`)}</div>
+  <b class="text-lg block mt-6 mb-3">Best selling dishes</b>
+  <div class="grid gap-3 md:grid-cols-2">${D.filter(d=>d.best).slice(0,6).map(d=>h`<${DishCard} key=${d.id} d=${d} fav=${fav} tf=${tf} open=${open.d} add=${add}/>`)}</div>
+  <b class="text-lg block mt-6 mb-3">Special offers</b>
+  <div class="grid grid-cols-2 gap-3">${[['FOODIE20','20% off up to ₹100'],['FREEDEL','Free delivery']].map(o=>h`<div key=${o[0]} class="sec rounded-2xl p-4 border border-dashed" style=${{borderColor:'var(--p)'}}><b style=${{color:'var(--p)'}}>${o[0]}</b><p class="text-xs mut mt-1">${o[1]}</p></div>`)}</div></div>`}</div>`;
+}
+
+function Explore({init,fav,tf,open,add}){
+ const [q,setQ]=useState('');const [cat,setCat]=useState(init||'All');const [vt,setVt]=useState('All');const [pr,setPr]=useState(0);const [view,setView]=useState('dishes');
+ const rl=REST.filter(r=>(!q||r.name.toLowerCase().includes(q.toLowerCase())||r.cuisine.toLowerCase().includes(q.toLowerCase()))&&(!pr||r.cost===pr)&&(cat==='All'||D.some(d=>d.r===r.id&&d.cat===cat)));
+ const dl=D.filter(d=>(!q||d.name.toLowerCase().includes(q.toLowerCase()))&&(cat==='All'||d.cat===cat)&&(vt==='All'||(vt==='Veg')===d.veg)&&(!pr||RB(d.r).cost===pr));
+ return h`<div class="px-4 pb-4 up"><div class="py-3 text-xl font-bold">Explore</div>
+  <input placeholder="Search restaurants and dishes" value=${q} onInput=${e=>setQ(e.target.value)}/>
+  <div class="flex gap-2 mt-3">${['dishes','restaurants'].map(v=>h`<button key=${v} onClick=${()=>setView(v)} class=${'chip capitalize '+(view===v?'on':'')}>${v}</button>`)}</div>
+  <div class="flex gap-2 overflow-x-auto scroll mt-3">${CATS.map(c=>h`<button key=${c[0]} onClick=${()=>setCat(c[0])} class=${'chip '+(cat===c[0]?'on':'')}>${c[1]} ${c[0]}</button>`)}</div>
+  <div class="flex gap-2 overflow-x-auto scroll mt-2">${['All','Veg','Non-Veg'].map(v=>h`<button key=${v} onClick=${()=>setVt(v)} class=${'chip '+(vt===v?'on':'')}>${v}</button>`)}<span class="mut text-xs self-center px-1">|</span>${[0,1,2,3].map(p=>h`<button key=${p} onClick=${()=>setPr(p)} class=${'chip '+(pr===p?'on':'')}>${p?'₹'.repeat(p):'Any price'}</button>`)}</div>
+  <div class="grid gap-3 mt-4 md:grid-cols-2">${view==='restaurants'?rl.map(r=>h`<${RestCard} key=${r.id} r=${r} open=${open.r}/>`):dl.map(d=>h`<${DishCard} key=${d.id} d=${d} fav=${fav} tf=${tf} open=${open.d} add=${add}/>`)}</div>
+  ${(view==='restaurants'?!rl.length:!dl.length)&&h`<p class="mut text-center mt-10">No matches. Try clearing filters.</p>`}</div>`;
+}
+
+function RestPage({id,back,fav,tf,open,add}){
+ const r=RB(id);const cats=[...new Set(D.filter(d=>d.r===id).map(d=>d.cat))];const [c,setC]=useState(cats[0]);
+ return h`<div class="pb-4 up"><div class="relative"><${Img} e=${r.emoji} g=${r.g} cls="h-48 w-full"/><button onClick=${back} class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white text-[#222]">←</button></div>
+  <div class="px-4 -mt-5 relative"><div class="card p-4"><div class="flex justify-between"><h2 class="text-xl font-bold">${r.name}</h2><span class="text-xs text-white px-2 py-1 rounded-lg self-start" style=${{background:'var(--ac)'}}>★ ${r.rating}</span></div>
+   <p class="text-sm mut">${r.cuisine}</p><p class="text-sm mt-1">🕒 ${r.time-5}-${r.time} min · 🛵 Free above ₹500 · <b style=${{color:'var(--p)'}}>${r.off}</b></p></div>
+  <div class="flex gap-2 overflow-x-auto scroll mt-4">${cats.map(x=>h`<button key=${x} onClick=${()=>setC(x)} class=${'chip '+(c===x?'on':'')}>${x}</button>`)}</div>
+  <div class="grid gap-3 mt-4 md:grid-cols-2">${D.filter(d=>d.r===id&&d.cat===c).map(d=>h`<${DishCard} key=${d.id} d=${d} fav=${fav} tf=${tf} open=${open.d} add=${add}/>`)}</div></div></div>`;
+}
+
+function DishSheet({d,close,addCust,fav,tf}){
+ const [qty,setQty]=useState(1);const [spice,setSpice]=useState('Medium');const [ex,setEx]=useState([]);
+ const total=(d.price+ex.reduce((a,i)=>a+EXTRAS[i][1],0))*qty;
+ return h`<div class="fixed inset-0 z-40 flex items-end md:items-center justify-center bg-black/50" onClick=${close}>
+ <div onClick=${e=>e.stopPropagation()} class="up w-full max-w-xl rounded-t-3xl md:rounded-3xl overflow-y-auto max-h-[92vh]" style=${{background:'var(--bg)'}}>
+  <div class="relative"><${Img} e=${d.emoji} g=${d.id} cls="h-56 w-full"/><button onClick=${close} class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white text-[#222]">✕</button><div class="absolute top-3 right-3"><${Heart} on=${fav.includes(d.id)} f=${()=>tf(d.id)}/></div></div>
+  <div class="p-5"><div class="flex items-center gap-2"><${Veg} v=${d.veg}/><h2 class="text-xl font-bold">${d.name}</h2></div>
+  <p class="text-sm mut mt-2">${d.desc}</p><p class="text-xl font-bold mt-2" style=${{color:'var(--p)'}}>${rs(d.price)}</p>
+  <b class="block mt-4 mb-2 text-sm">Spice level</b><div class="flex gap-2">${['Mild','Medium','Hot'].map(s=>h`<button key=${s} onClick=${()=>setSpice(s)} class=${'chip '+(spice===s?'on':'')}>${s}</button>`)}</div>
+  <b class="block mt-4 mb-2 text-sm">Add-ons</b>${EXTRAS.map((x,i)=>h`<label key=${i} class="flex justify-between items-center py-2 border-b" style=${{borderColor:'var(--bd)'}}><span class="text-sm">${x[0]} ${x[1]?'(+₹'+x[1]+')':''}</span><input type="checkbox" class="!w-5 !h-5 accent-[#FF6B35]" checked=${ex.includes(i)} onChange=${()=>setEx(ex.includes(i)?ex.filter(z=>z!==i):[...ex,i])}/></label>`)}
+  <div class="flex items-center gap-4 mt-5"><div class="flex items-center card px-2"><button class="w-9 h-10 text-xl" onClick=${()=>setQty(Math.max(1,qty-1))}>−</button><b class="w-6 text-center">${qty}</b><button class="w-9 h-10 text-xl" style=${{color:'var(--p)'}} onClick=${()=>setQty(qty+1)}>+</button></div>
+  <button class="btn flex-1" onClick=${()=>{addCust(d,qty,spice,ex.map(i=>EXTRAS[i][0]),total/qty);close()}}>Add to cart · ${rs(total)}</button></div></div></div></div>`;
+}
+
+function Cart({cart,setCart,nav,coupon,setCoupon,calc}){
+ const [code,setCode]=useState('');const [msg,setMsg]=useState('');
+ const upd=(k,dl)=>setCart(cart.map(i=>i.key===k?{...i,qty:i.qty+dl}:i).filter(i=>i.qty>0));
+ if(!cart.length)return h`<div class="px-4 text-center pt-24 up"><div class="text-7xl">🛒</div><h2 class="text-xl font-bold mt-4">Your cart is empty</h2><p class="mut text-sm mt-1">Add something delicious!</p><button class="btn mt-6" onClick=${()=>nav('explore')}>Browse food</button></div>`;
+ const apply=()=>{const c=code.trim().toUpperCase();if(!COUPONS[c])return setMsg('Invalid coupon code');if(c==='FOODIE20'&&calc.sub<200)return setMsg('Minimum order ₹200 required');setCoupon(c);setMsg('Coupon applied!')};
+ return h`<div class="px-4 pb-4 up"><div class="py-3 text-xl font-bold">Cart</div>
+  <div class="space-y-3">${cart.map(i=>{const d=D.find(x=>x.id===i.id);return h`<div key=${i.key} class="card p-3 flex gap-3 items-center"><${Img} e=${d.emoji} g=${d.id} cls="w-16 h-16 rounded-xl"/>
+   <div class="flex-1 min-w-0"><b class="text-sm block truncate">${d.name}</b><p class="text-xs mut truncate">${i.spice}${i.extras.length?' · '+i.extras.join(', '):''}</p><b class="text-sm" style=${{color:'var(--p)'}}>${rs(i.unit*i.qty)}</b></div>
+   <div class="flex flex-col items-end gap-1"><div class="flex items-center sec rounded-xl"><button class="w-8 h-8" onClick=${()=>upd(i.key,-1)}>−</button><b class="w-5 text-center text-sm">${i.qty}</b><button class="w-8 h-8" onClick=${()=>upd(i.key,1)}>+</button></div><button class="text-xs text-red-500" onClick=${()=>setCart(cart.filter(x=>x.key!==i.key))}>Remove</button></div></div>`})}</div>
+  <div class="card p-4 mt-4"><b class="text-sm">Apply coupon</b><div class="flex gap-2 mt-2"><input placeholder="FOODIE20 / FREEDEL" value=${code} onInput=${e=>setCode(e.target.value)}/><button class="btn !py-2" onClick=${apply}>Apply</button></div>
+   ${msg&&h`<p class="text-xs mt-2" style=${{color:msg.includes('applied')?'var(--ac)':'#e74c3c'}}>${msg}</p>`}${coupon&&h`<button class="text-xs mut mt-1 underline" onClick=${()=>{setCoupon('');setMsg('')}}>Remove ${coupon}</button>`}</div>
+  <${Bill} c=${calc}/>
+  <button class="btn w-full mt-4" onClick=${()=>nav('checkout')}>Proceed to checkout · ${rs(calc.total)}</button></div>`;
+}
+const Bill=({c})=>h`<div class="card p-4 mt-4 text-sm space-y-2">${[['Subtotal',rs(c.sub)],['Delivery',c.del?rs(c.del):'FREE'],['GST (5%)',rs(c.tax)]].map(r=>h`<div key=${r[0]} class="flex justify-between"><span class="mut">${r[0]}</span><span>${r[1]}</span></div>`)}${c.disc>0&&h`<div class="flex justify-between" style=${{color:'var(--ac)'}}><span>Discount</span><span>−${rs(c.disc)}</span></div>`}<div class="flex justify-between font-bold text-base pt-2 border-t" style=${{borderColor:'var(--bd)'}}><span>Total</span><span>${rs(c.total)}</span></div></div>`;
+
+function Checkout({cart,calc,user,nav,place}){
+ const [addr,setAddr]=useState(user.addresses[0]||'');const [ph,setPh]=useState(user.phone||'');const [pay,setPay]=useState('upi');const [upi,setUpi]=useState('');const [err,setErr]=useState('');
+ const go=()=>{if(!addr.trim())return setErr('Please enter a delivery address');if(!/^\d{10}$/.test(ph))return setErr('Enter a valid 10-digit phone number');if(pay==='upi'&&!/^[\w.-]+@[\w]+$/.test(upi))return setErr('Enter a valid UPI ID (e.g. name@upi)');place(addr,ph,pay)};
+ return h`<div class="pb-4 up"><${Back} go=${()=>nav('cart')} t="Checkout"/><div class="px-4 space-y-4">
+  <div class="card p-4"><b class="text-sm">📍 Delivery address</b><input class="mt-2" placeholder="House no, street, area, city" value=${addr} onInput=${e=>setAddr(e.target.value)}/>
+   <div class="flex gap-2 mt-2 overflow-x-auto scroll">${user.addresses.map(a=>h`<button key=${a} class="chip" onClick=${()=>setAddr(a)}>${a.slice(0,28)}</button>`)}</div></div>
+  <div class="card p-4"><b class="text-sm">📞 Contact</b><input class="mt-2" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" value=${ph} onInput=${e=>setPh(e.target.value)}/></div>
+  <div class="card p-4"><b class="text-sm">Order summary</b>${cart.map(i=>h`<div key=${i.key} class="flex justify-between text-sm mt-2"><span>${i.qty} × ${D.find(d=>d.id===i.id).name}</span><span>${rs(i.unit*i.qty)}</span></div>`)}</div>
+  <div class="card p-4"><b class="text-sm">Payment method</b>${[['upi','📱 UPI'],['cod','💵 Cash on Delivery']].map(p=>h`<label key=${p[0]} class="flex items-center gap-3 py-3 cursor-pointer"><input type="radio" class="!w-5 !h-5 accent-[#FF6B35]" checked=${pay===p[0]} onChange=${()=>setPay(p[0])}/><span class="text-sm">${p[1]}</span></label>`)}
+   ${pay==='upi'&&h`<input placeholder="yourname@upi" value=${upi} onInput=${e=>setUpi(e.target.value)}/>`}</div>
+  <${Bill} c=${calc}/>${err&&h`<p class="text-sm text-red-500">${err}</p>`}
+  <button class="btn w-full" onClick=${go}>Place order · ${rs(calc.total)}</button></div></div>`;
+}
+
+const STEPS=['Order confirmed','Preparing your food','Out for delivery','Delivered'];
+function Tracking({order,nav,tick}){
+ if(!order)return h`<div class="px-4 text-center pt-24"><div class="text-7xl">📦</div><h2 class="text-xl font-bold mt-4">No active order</h2><button class="btn mt-6" onClick=${()=>nav('home')}>Order food</button></div>`;
+ const st=Math.min(3,Math.floor((Date.now()-order.t)/6000));const eta=Math.max(0,30-Math.floor((Date.now()-order.t)/6000)*8);
+ return h`<div class="px-4 pb-4 up"><div class="py-3 text-xl font-bold">Order tracking</div>
+  <div class="card p-5 text-center"><div class="text-5xl">${['✅','👨‍🍳','🛵','🎉'][st]}</div><h2 class="font-bold text-lg mt-2">${STEPS[st]}</h2><p class="text-sm mut">${st===3?'Enjoy your meal!':'Estimated delivery in ~'+eta+' min'}</p><p class="text-xs mut mt-1">Order #${order.id}</p></div>
+  <div class="card mt-4 p-4 relative overflow-hidden h-32 sec"><div class="absolute left-4 right-4 top-1/2 h-1 rounded bg-black/10"></div><div class="absolute left-4 top-1/2 h-1 rounded" style=${{background:'var(--p)',width:`calc((100% - 2rem) * ${st/3})`,transition:'width 1s'}}></div>
+   <span class="absolute left-3 top-4 text-2xl">🏪</span><span class="absolute right-3 bottom-4 text-2xl">🏠</span><span class="absolute top-1/2 -mt-4 text-2xl" style=${{left:`calc(1rem + (100% - 4rem) * ${st/3})`,transition:'left 1s'}}>🛵</span></div>
+  <div class="card p-4 mt-4 space-y-4">${STEPS.map((s,i)=>h`<div key=${i} class="flex items-center gap-3"><span class="w-6 h-6 rounded-full text-xs flex items-center justify-center text-white" style=${{background:i<=st?'var(--ac)':'#bbb'}}>${i<=st?'✓':i+1}</span><span class=${'text-sm '+(i<=st?'font-semibold':'mut')}>${s}</span></div>`)}</div>
+  <div class="card p-4 mt-4 text-sm"><b>Order details</b>${order.items.map((i,k)=>h`<div key=${k} class="flex justify-between mt-2"><span>${i.qty} × ${i.name}</span><span>${rs(i.amt)}</span></div>`)}<div class="flex justify-between font-bold mt-3 pt-2 border-t" style=${{borderColor:'var(--bd)'}}><span>Total (${order.pay.toUpperCase()})</span><span>${rs(order.total)}</span></div><p class="text-xs mut mt-2">📍 ${order.addr}</p></div></div>`;
+}
+
+function Orders({orders,nav,reorder}){
+ return h`<div class="px-4 pb-4 up"><div class="py-3 text-xl font-bold">Orders</div>${!orders.length?h`<p class="mut text-center mt-16">No orders yet.</p>`:h`<div class="space-y-3">${orders.map(o=>h`<div key=${o.id} class="card p-4 text-sm"><div class="flex justify-between"><b>#${o.id}</b><span class="mut text-xs">${new Date(o.t).toLocaleString()}</span></div><p class="mut mt-1">${o.items.map(i=>i.qty+'× '+i.name).join(', ')}</p><div class="flex justify-between items-center mt-3"><b>${rs(o.total)}</b><div class="flex gap-2"><button class="chip" onClick=${()=>nav('tracking',o.id)}>Track</button><button class="chip on" onClick=${()=>reorder(o)}>Reorder</button></div></div></div>`)}</div>`}</div>`;
+}
+
+function Profile({user,setUser,orders,fav,tf,open,add,logout,dark,setDark}){
+ const [tab,setTab]=useState('info');const [na,setNa]=useState('');
+ return h`<div class="px-4 pb-4 up"><div class="py-3 text-xl font-bold">Profile</div>
+  <div class="card p-4 flex items-center gap-4"><div class="w-14 h-14 rounded-full text-2xl flex items-center justify-center text-white" style=${{background:'var(--p)'}}>${user.name[0].toUpperCase()}</div><div><b>${user.name}</b><p class="text-xs mut">${user.email}</p></div></div>
+  <div class="flex gap-2 overflow-x-auto scroll mt-4">${[['info','Personal info'],['addr','Addresses'],['hist','Order history'],['fav','Favourites'],['help','Help']].map(t=>h`<button key=${t[0]} class=${'chip '+(tab===t[0]?'on':'')} onClick=${()=>setTab(t[0])}>${t[1]}</button>`)}</div>
+  <div class="mt-4 space-y-3">
+  ${tab==='info'&&h`<div class="card p-4 space-y-3"><div><label class="text-xs mut">Name</label><input value=${user.name} onInput=${e=>setUser({...user,name:e.target.value||' '})}/></div><div><label class="text-xs mut">Phone</label><input inputmode="numeric" maxlength="10" value=${user.phone||''} onInput=${e=>setUser({...user,phone:e.target.value})}/></div><div class="flex justify-between items-center"><span class="text-sm">Dark mode</span><button class=${'chip '+(dark?'on':'')} onClick=${()=>setDark(!dark)}>${dark?'On':'Off'}</button></div></div>`}
+  ${tab==='addr'&&h`<div>${user.addresses.map((a,i)=>h`<div key=${i} class="card p-3 mb-2 flex justify-between text-sm"><span>🏠 ${a}</span><button class="text-red-500 text-xs" onClick=${()=>setUser({...user,addresses:user.addresses.filter((_,j)=>j!==i)})}>Delete</button></div>`)}<div class="flex gap-2"><input placeholder="Add new address" value=${na} onInput=${e=>setNa(e.target.value)}/><button class="btn !py-2" onClick=${()=>{if(na.trim()){setUser({...user,addresses:[...user.addresses,na.trim()]});setNa('')}}}>Add</button></div></div>`}
+  ${tab==='hist'&&(orders.length?orders.map(o=>h`<div key=${o.id} class="card p-3 text-sm flex justify-between"><span>#${o.id} · ${o.items.length} item(s)</span><b>${rs(o.total)}</b></div>`):h`<p class="mut text-sm">No orders yet.</p>`)}
+  ${tab==='fav'&&(fav.length?D.filter(d=>fav.includes(d.id)).map(d=>h`<${DishCard} key=${d.id} d=${d} fav=${fav} tf=${tf} open=${open.d} add=${add}/>`):h`<p class="mut text-sm">Tap 🤍 on any dish to save it here.</p>`)}
+  ${tab==='help'&&h`<div class="card p-4 text-sm space-y-2"><p>📞 Support: 1800-123-4567</p><p>✉️ help@foodiego.app</p><p class="mut">Order issues? Open Orders and tap Track for live status.</p></div>`}
+  </div><button class="w-full mt-6 py-3 rounded-2xl border text-red-500 font-semibold" style=${{borderColor:'var(--bd)'}} onClick=${logout}>Logout</button></div>`;
+}
+
+function Auth({onLogin}){
+ const [name,setName]=useState('');const [email,setEmail]=useState('');const [pw,setPw]=useState('');const [err,setErr]=useState('');
+ const go=()=>{if(!/^\S+@\S+\.\S+$/.test(email))return setErr('Enter a valid email');if(pw.length<4)return setErr('Password must be at least 4 characters');onLogin({name:name.trim()||email.split('@')[0],email,phone:'',addresses:[]})};
+ return h`<div class="min-h-screen flex items-center justify-center p-6"><div class="w-full max-w-sm up"><div class="text-center mb-6"><div class="text-5xl">🍔</div><h1 class="text-3xl font-bold mt-2" style=${{color:'var(--p)'}}>Foodie<span style=${{color:'var(--tx)'}}>Go</span></h1><p class="mut text-sm">Delicious food, delivered fast</p></div>
+ <div class="space-y-3"><input placeholder="Name" value=${name} onInput=${e=>setName(e.target.value)}/><input placeholder="Email" type="email" value=${email} onInput=${e=>setEmail(e.target.value)}/><input placeholder="Password" type="password" value=${pw} onInput=${e=>setPw(e.target.value)}/>${err&&h`<p class="text-sm text-red-500">${err}</p>`}<button class="btn w-full" onClick=${go}>Sign in / Sign up</button><p class="text-xs mut text-center">Demo only: details stay in this browser.</p></div></div></div>`;
+}
+
+function App(){
+ const [user,setUser]=useLS('fg_user',null);const [cart,setCart]=useLS('fg_cart',[]);const [fav,setFav]=useLS('fg_fav',[]);const [orders,setOrders]=useLS('fg_orders',[]);const [loc,setLoc]=useLS('fg_loc','Chennai, Tamil Nadu');const [dark,setDark]=useLS('fg_dark',false);
+ const [pg,setPg]=useState({n:'home',a:null});const [sheet,setSheet]=useState(null);const [coupon,setCoupon]=useState('');const [toast,setToast]=useState('');const [,tick]=useState(0);
+ useEffect(()=>{const i=setInterval(()=>tick(x=>x+1),2000);return()=>clearInterval(i)},[]);
+ useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
+ useEffect(()=>{window.scrollTo(0,0)},[pg.n,pg.a]);
+ const nav=(n,a=null)=>setPg({n,a});
+ const flash=m=>{setToast(m);setTimeout(()=>setToast(''),1400)};
+ const addCust=(d,qty,spice,extras,unit)=>{const key=d.id+spice+extras.join();const f=cart.find(i=>i.key===key);setCart(f?cart.map(i=>i.key===key?{...i,qty:i.qty+qty}:i):[...cart,{key,id:d.id,qty,spice,extras,unit}]);flash(d.name+' added')};
+ const add=d=>addCust(d,1,'Medium',[],d.price);
+ const tf=id=>setFav(fav.includes(id)?fav.filter(x=>x!==id):[...fav,id]);
+ const calc=useMemo(()=>{const sub=cart.reduce((a,i)=>a+i.unit*i.qty,0);let del=sub>=500||coupon==='FREEDEL'?0:40;if(!sub)del=0;const disc=coupon==='FOODIE20'&&sub>=200?Math.min(100,sub*.2):0;const tax=sub*.05;return{sub,del,disc,tax,total:sub+del+tax-disc}},[cart,coupon]);
+ if(!user)return h`<${Auth} onLogin=${setUser}/>`;
+ const place=(addr,ph,pay)=>{const o={id:Math.floor(100000+Math.random()*900000),t:Date.now(),addr,pay,total:calc.total,items:cart.map(i=>({qty:i.qty,name:D.find(d=>d.id===i.id).name,amt:i.unit*i.qty}))};setOrders([o,...orders]);setUser({...user,phone:ph,addresses:user.addresses.includes(addr)?user.addresses:[addr,...user.addresses]});setCart([]);setCoupon('');nav('tracking',o.id)};
+ const reorder=o=>{const add2=o.items.map(i=>{const d=D.find(x=>x.name===i.name);return{key:d.id+'Medium',id:d.id,qty:i.qty,spice:'Medium',extras:[],unit:d.price}});setCart(add2);nav('cart')};
+ const open={d:d=>setSheet(d),r:id=>nav('rest',id)};
+ const order=orders.find(o=>o.id===pg.a)||orders[0];
+ const tab=['rest'].includes(pg.n)?'explore':pg.n==='checkout'?'cart':pg.n==='tracking'?'orders':pg.n;
+ const cc=cart.reduce((a,i)=>a+i.qty,0);
+ let body;
+ switch(pg.n){
+  case 'home':body=h`<${Home} nav=${nav} fav=${fav} tf=${tf} open=${open} add=${add} loc=${loc} setLoc=${setLoc}/>`;break;
+  case 'explore':body=h`<${Explore} key=${pg.a} init=${pg.a} fav=${fav} tf=${tf} open=${open} add=${add}/>`;break;
+  case 'rest':body=h`<${RestPage} id=${pg.a} back=${()=>nav('explore')} fav=${fav} tf=${tf} open=${open} add=${add}/>`;break;
+  case 'cart':body=h`<${Cart} cart=${cart} setCart=${setCart} nav=${nav} coupon=${coupon} setCoupon=${setCoupon} calc=${calc}/>`;break;
+  case 'checkout':body=cart.length?h`<${Checkout} cart=${cart} calc=${calc} user=${user} nav=${nav} place=${place}/>`:h`<${Cart} cart=${cart} setCart=${setCart} nav=${nav} coupon=${coupon} setCoupon=${setCoupon} calc=${calc}/>`;break;
+  case 'tracking':body=h`<${Tracking} order=${order} nav=${nav}/>`;break;
+  case 'orders':body=h`<${Orders} orders=${orders} nav=${nav} reorder=${reorder}/>`;break;
+  default:body=h`<${Profile} user=${user} setUser=${setUser} orders=${orders} fav=${fav} tf=${tf} open=${open} add=${add} dark=${dark} setDark=${setDark} logout=${()=>{setUser(null);nav('home')}}/>`;
+ }
+ const NAV=[['home','🏠','Home'],['explore','🔍','Explore'],['cart','🛒','Cart'],['orders','🧾','Orders'],['profile','👤','Profile']];
+ return h`<div class="max-w-3xl mx-auto pb-24 min-h-screen">${body}
+  ${sheet&&h`<${DishSheet} d=${sheet} close=${()=>setSheet(null)} addCust=${addCust} fav=${fav} tf=${tf}/>`}
+  ${toast&&h`<div class="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 px-4 py-2 rounded-xl text-sm text-white up" style=${{background:'#222'}}>✓ ${toast}</div>`}
+  <nav class="fixed bottom-0 inset-x-0 z-30 border-t" style=${{background:'var(--card)',borderColor:'var(--bd)',paddingBottom:'env(safe-area-inset-bottom,0px)'}}><div class="max-w-3xl mx-auto flex">${NAV.map(n=>h`<button key=${n[0]} onClick=${()=>nav(n[0])} class="flex-1 py-2 flex flex-col items-center text-xs relative" style=${{color:tab===n[0]?'var(--p)':'var(--mut)',fontWeight:tab===n[0]?600:400}}><span class="text-xl">${n[1]}</span>${n[2]}${n[0]==='cart'&&cc>0&&h`<span class="absolute top-1 right-[28%] text-[10px] text-white rounded-full px-1.5" style=${{background:'var(--p)'}}>${cc}</span>`}</button>`)}</div></nav></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+</script>
+</body>
+</html>
